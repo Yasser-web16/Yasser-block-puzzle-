@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="theme-color" content="#080d1b">
+    <meta name="description" content="Yasser Block Puzzle — a premium block puzzle game in Arabic and English.">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0, viewport-fit=cover">
+    <title>Yasser Block Puzzle</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Outfit', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+        body {
+            background-color: #080c14;
+            color: #f0f6fc;
+            overflow: hidden;
+        }
+        .glass-panel {
+            background: rgba(15, 22, 36, 0.82);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glow-btn {
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glow-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.6);
+        }
+        .dev-badge {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(139, 92, 246, 0.45);
+            box-shadow: 0 0 16px rgba(139, 92, 246, 0.35);
+        }
+        @keyframes pulse-glow-anim {
+            0%, 100% { opacity: 0.9; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.02); }
+        }
+        .pulse-glow {
+            animation: pulse-glow-anim 2.5s infinite ease-in-out;
+        }
+        button { -webkit-tap-highlight-color: transparent; }
+        #spawner-canvas { touch-action: none; }
+        @media (max-height: 700px) {
+            #app-container { padding-top: 6px; padding-bottom: 6px; }
+            #spawner-container { height: 76px; }
+        }
+
+
+        /* ===== YASSER BLOCK PUZZLE : PREMIUM STORE-QUALITY THEME ===== */
+        :root { color-scheme: dark; --gold:#f6c86b; --gold2:#ffe6a6; --navy:#080d1b; --panel:rgba(17,27,49,.88); }
+        body {
+            background:
+              radial-gradient(ellipse at 50% -10%, rgba(36,91,174,.38), transparent 48%),
+              radial-gradient(ellipse at 100% 80%, rgba(123,75,180,.17), transparent 42%),
+              linear-gradient(155deg,#070b16 0%,#101a31 52%,#080d1b 100%) !important;
+            color:#f8fafc;
+        }
+        body:before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.16;
+          background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+          background-size:34px 34px; mask-image:linear-gradient(to bottom,black,transparent 90%); }
+        .glass-panel {
+            background:linear-gradient(145deg,rgba(20,34,60,.92),rgba(9,17,34,.94)) !important;
+            border:1px solid rgba(246,200,107,.18) !important;
+            box-shadow:0 16px 44px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.055);
+            backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+        }
+        .dev-badge { background:linear-gradient(110deg,rgba(22,36,63,.96),rgba(14,21,40,.96)) !important;
+            border:1px solid rgba(246,200,107,.34) !important; box-shadow:0 5px 22px rgba(0,0,0,.24),0 0 18px rgba(246,200,107,.08) !important; }
+        .dev-badge span:first-of-type { background-image:linear-gradient(90deg,#ffe5a0,#d7e6ff,#ffe5a0) !important; }
+        .glow-btn { background-image:linear-gradient(105deg,#d69b38 0%,#f4cc75 48%,#b87922 100%) !important;
+            color:#171b29 !important; box-shadow:0 9px 24px rgba(202,145,48,.25),inset 0 1px 0 rgba(255,255,255,.45) !important;
+            border:1px solid rgba(255,231,174,.62); }
+        .glow-btn:active { box-shadow:0 3px 12px rgba(202,145,48,.3) !important; }
+        #app-container { padding-left:14px; padding-right:14px; }
+        header { gap:10px !important; }
+        #app-container header > .w-full.flex.justify-between { padding:9px 10px; border-radius:22px;
+            background:linear-gradient(120deg,rgba(17,29,53,.85),rgba(11,19,37,.8));
+            border:1px solid rgba(255,255,255,.07); box-shadow:0 8px 26px rgba(0,0,0,.18); }
+        #game-mode-label { color:var(--gold) !important; letter-spacing:.16em; }
+        #score-text { background-image:linear-gradient(180deg,#fff1c4,#e8b84f 70%,#a96d20) !important; filter:drop-shadow(0 3px 10px rgba(230,177,76,.16)); }
+        #high-score-text { color:#f8d98b !important; }
+        #best-label { color:#aab7ce !important; }
+        #game-canvas { border-radius:23px !important; border:1px solid rgba(246,200,107,.24) !important;
+            background:linear-gradient(145deg,rgba(15,26,47,.96),rgba(8,15,29,.98)) !important;
+            box-shadow:0 18px 48px rgba(0,0,0,.38),0 0 0 5px rgba(255,255,255,.018),inset 0 1px 0 rgba(255,255,255,.06) !important; }
+        #spawner-container { min-height:88px; }
+        #spawner-container canvas { filter:drop-shadow(0 4px 8px rgba(0,0,0,.18)); }
+        #main-menu {
+            background:radial-gradient(ellipse at 50% 20%,rgba(36,82,147,.28),transparent 46%),
+                       linear-gradient(160deg,rgba(7,12,25,.985),rgba(13,23,44,.985)) !important;
+            border:0 !important; backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px);
+            padding-top:max(26px,env(safe-area-inset-top)); padding-bottom:max(20px,env(safe-area-inset-bottom));
+        }
+        #main-menu > div:first-child { width:100%; max-width:390px; }
+        #main-menu .w-20.h-20 { width:104px !important; height:104px !important; border-radius:31px !important;
+            margin-bottom:22px !important; background:linear-gradient(145deg,#f7d887 0%,#bd842e 42%,#1b4b91 43%,#10254a 100%) !important;
+            border:1px solid rgba(255,231,174,.8); box-shadow:0 18px 38px rgba(0,0,0,.42),0 0 34px rgba(229,179,82,.18) !important;
+            animation:none !important; position:relative; }
+        #main-menu .w-20.h-20:after { content:""; position:absolute; inset:7px; border:1px solid rgba(255,255,255,.3); border-radius:24px; }
+        #main-menu .w-20.h-20 i { color:#fff5d7 !important; font-size:43px !important; filter:drop-shadow(0 4px 5px rgba(0,0,0,.3)); }
+        #main-menu h1 { font-size:clamp(27px,7vw,37px) !important; line-height:1.08 !important; letter-spacing:-.045em !important;
+            background:linear-gradient(180deg,#fff7df 0%,#f4d17e 50%,#b98436 100%); -webkit-background-clip:text; background-clip:text; color:transparent !important;
+            text-shadow:0 8px 24px rgba(0,0,0,.22); margin-bottom:12px !important; }
+        #main-menu .dev-badge { margin-bottom:34px !important; padding:9px 15px !important; }
+        #btn-language { top:max(18px,env(safe-area-inset-top)) !important; right:18px !important; z-index:5;
+            color:#f5d58b !important; border:1px solid rgba(246,200,107,.38) !important; border-radius:14px !important;
+            background:rgba(15,27,49,.88) !important; box-shadow:0 8px 22px rgba(0,0,0,.2); }
+        #main-menu .flex.flex-col.gap-3.w-64 { width:min(100%,330px) !important; gap:13px !important; }
+        #btn-start-classic { min-height:62px; border-radius:19px !important; font-size:16px !important; letter-spacing:.055em !important; }
+        #btn-start-challenge, #btn-continue { min-height:56px; border-radius:18px !important; background:linear-gradient(135deg,rgba(26,43,72,.98),rgba(15,27,49,.98)) !important;
+            border:1px solid rgba(246,200,107,.25) !important; color:#f3e8cb !important; box-shadow:0 8px 22px rgba(0,0,0,.2); }
+        #btn-start-challenge i { color:#f4ca70 !important; }
+        #footer-label { color:#7f91ad !important; letter-spacing:.04em; }
+        #pause-modal, #game-over-modal { background:rgba(3,8,18,.86) !important; backdrop-filter:blur(13px); }
+        #pause-modal .glass-panel, #game-over-modal .glass-panel { border-radius:27px !important; border-color:rgba(246,200,107,.26) !important;
+            box-shadow:0 24px 65px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06) !important; }
+        #paused-title, #gameover-title { color:#f8e5b7 !important; }
+        #btn-resume, #btn-retry { border-radius:16px !important; }
+        #btn-restart-pause, #btn-menu-pause { border-radius:15px !important; }
+        #challenge-status { color:#f4d58f !important; background:rgba(176,126,43,.13); border:1px solid rgba(246,200,107,.2); border-radius:12px; padding:7px 12px; }
+        button { transition:transform .18s ease,filter .18s ease,box-shadow .18s ease; }
+        button:active { filter:brightness(1.08); }
+        @media (max-height:740px) {
+            #main-menu .w-20.h-20 { width:82px !important;height:82px !important;margin-bottom:13px !important;border-radius:25px !important; }
+            #main-menu .w-20.h-20 i { font-size:34px !important; }
+            #main-menu .dev-badge { margin-bottom:20px !important; }
+            #main-menu h1 { font-size:clamp(24px,6vw,32px) !important; }
+            #btn-start-classic { min-height:54px; }
+        }
+        @media (prefers-reduced-motion: reduce) { *,*:before,*:after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col items-center justify-center relative overflow-hidden select-none">
+
+    <!-- CANVAS BACKGROUND AMBIENT EFFECT -->
+    <canvas id="bg-canvas" class="absolute inset-0 z-0 pointer-events-none"></canvas>
+
+    <!-- MAIN GAME CONTAINER -->
+    <div id="app-container" class="relative z-10 w-full max-w-md h-full flex flex-col justify-between p-3 max-h-[960px]">
+        
+        <!-- HEADER HUD & BRANDING -->
+        <header class="w-full flex flex-col items-center gap-1.5 pt-1">
+            <!-- Developer & Instagram Branding Badge -->
+            <div class="dev-badge px-3.5 py-1 rounded-full flex items-center justify-center gap-2 pulse-glow shadow-lg">
+                <i class="fa-solid fa-code text-[11px] text-purple-400"></i>
+                <span class="text-[11px] font-black tracking-wider bg-gradient-to-r from-cyan-400 via-indigo-300 to-purple-400 bg-clip-text text-transparent">
+                    Developed by: Yasser.bel
+                </span>
+                <span class="text-slate-600 text-xs">|</span>
+                <i class="fa-brands fa-instagram text-[11px] text-pink-400"></i>
+                <span class="text-[11px] font-extrabold tracking-wider bg-gradient-to-r from-pink-400 to-purple-300 bg-clip-text text-transparent">
+                    @yasser_gm
+                </span>
+            </div>
+
+            <!-- SCORE & CONTROLS HUD -->
+            <div class="w-full flex justify-between items-center px-1">
+                <div class="flex items-center gap-2">
+                    <button id="btn-pause" class="glass-panel p-2.5 rounded-2xl text-slate-300 hover:text-white hover:bg-slate-800/60 active:scale-95 transition">
+                        <i class="fa-solid fa-pause text-base"></i>
+                    </button>
+                    <button id="btn-sound" class="glass-panel p-2.5 rounded-2xl text-slate-300 hover:text-white hover:bg-slate-800/60 active:scale-95 transition">
+                        <i id="sound-icon" class="fa-solid fa-volume-high text-base"></i>
+                    </button>
+                </div>
+
+                <!-- SCORE DISPLAY -->
+                <div class="flex flex-col items-center">
+                    <span id="game-mode-label" class="text-[10px] uppercase font-black tracking-widest text-indigo-400">Classic Mode</span>
+                    <span id="score-text" class="text-3xl font-black bg-gradient-to-r from-cyan-400 via-blue-300 to-purple-400 bg-clip-text text-transparent">0</span>
+                </div>
+
+                <!-- HIGH SCORE DISPLAY -->
+                <div class="glass-panel px-3.5 py-1 rounded-2xl flex flex-col items-end">
+                    <span id="best-label" class="text-[9px] uppercase font-extrabold text-slate-400 tracking-wider">Best</span>
+                    <span id="high-score-text" class="text-xs font-black text-amber-400">0</span>
+                </div>
+            </div>
+            <div id="challenge-status" class="hidden text-[11px] font-bold text-amber-300 tracking-wide"></div>
+        </header>
+
+        <!-- 10x10 GAME BOARD CANVAS CONTAINER -->
+        <div class="relative w-full aspect-square my-auto flex items-center justify-center">
+            <canvas id="game-canvas" class="rounded-3xl glass-panel shadow-2xl border border-slate-700/50 w-full h-full"></canvas>
+            <div id="floating-text-container" class="absolute inset-0 pointer-events-none overflow-hidden rounded-3xl"></div>
+        </div>
+
+        <!-- BOTTOM SPAWNER TRAY -->
+        <div class="w-full py-2 px-2 glass-panel rounded-3xl border border-slate-700/50 flex flex-col items-center justify-center gap-1 mb-1 shadow-xl">
+            <div id="spawner-container" class="w-full h-24 relative flex justify-around items-center">
+                <canvas id="spawner-canvas" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MAIN MENU OVERLAY -->
+    <div id="main-menu" class="absolute inset-0 z-50 flex flex-col items-center justify-between p-6 glass-panel bg-slate-950/95 transition-all duration-300">
+        <div class="my-auto text-center flex flex-col items-center">
+            <div class="w-20 h-20 mb-4 rounded-3xl bg-gradient-to-tr from-blue-600 via-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/30 animate-pulse">
+                <i class="fa-solid fa-cubes text-4xl text-white"></i>
+            </div>
+            <h1 class="text-4xl font-black tracking-tight text-white mb-1">YASSER BLOCK PUZZLE</h1>
+            
+            <!-- Branding Badge on Main Menu -->
+            <div class="dev-badge px-4 py-1.5 rounded-full flex items-center gap-2 mb-8 shadow-xl">
+                <i class="fa-solid fa-code text-xs text-purple-400"></i>
+                <span class="text-xs font-black tracking-wider bg-gradient-to-r from-cyan-400 via-indigo-300 to-purple-400 bg-clip-text text-transparent">
+                    Developed by: Yasser.bel
+                </span>
+                <span class="text-slate-600 text-xs">|</span>
+                <i class="fa-brands fa-instagram text-xs text-pink-400"></i>
+                <span class="text-xs font-extrabold tracking-wider bg-gradient-to-r from-pink-400 to-purple-300 bg-clip-text text-transparent">
+                    @yasser_gm
+                </span>
+            </div>
+
+            <button id="btn-language" class="absolute top-5 right-5 glass-panel px-4 py-2 rounded-xl text-sm font-bold text-cyan-300 border border-cyan-500/30" aria-label="Change language">العربية</button>
+            <div class="flex flex-col gap-3 w-64">
+                <button id="btn-start-classic" class="glow-btn py-4 px-6 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-black text-lg tracking-wide shadow-xl flex items-center justify-center gap-3">
+                    <i class="fa-solid fa-play"></i><span id="classic-label">CLASSIC MODE</span>
+                </button>
+                <button id="btn-start-challenge" class="py-3.5 px-6 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-slate-700 font-bold text-base tracking-wide flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-trophy text-amber-400"></i><span id="challenge-label">CHALLENGE MODE</span>
+                </button>
+                <button id="btn-continue" class="hidden py-3 px-6 rounded-2xl bg-emerald-700/80 hover:bg-emerald-600 text-white border border-emerald-500/40 font-bold text-base tracking-wide flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-play"></i><span id="continue-label">CONTINUE</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="footer-label" class="text-[11px] text-slate-500 font-semibold mb-2">
+            Optimized for Mobile Touch & WebViews
+        </div>
+    </div>
+
+    <!-- PAUSE MODAL -->
+    <div id="pause-modal" class="hidden absolute inset-0 z-50 flex flex-col items-center justify-center p-6 bg-slate-950/90 transition-all duration-300">
+        <div class="glass-panel p-6 rounded-3xl w-full max-w-xs flex flex-col items-center text-center shadow-2xl border border-slate-700/60">
+            <h2 id="paused-title" class="text-2xl font-black text-white mb-6">GAME PAUSED</h2>
+            <div class="flex flex-col gap-3 w-full">
+                <button id="btn-resume" class="glow-btn py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-extrabold text-base tracking-wide">
+                    <span id="resume-label">RESUME</span>
+                </button>
+                <button id="btn-restart-pause" class="py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold">
+                    <span id="restart-label">RESTART</span>
+                </button>
+                <button id="btn-menu-pause" class="py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-slate-400 font-semibold">
+                    <span id="menu-label">MAIN MENU</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GAME OVER MODAL -->
+    <div id="game-over-modal" class="hidden absolute inset-0 z-50 flex flex-col items-center justify-center p-6 bg-slate-950/95 transition-all duration-300">
+        <div class="glass-panel p-6 rounded-3xl w-full max-w-xs flex flex-col items-center text-center shadow-2xl border border-slate-700/60">
+            <div class="w-16 h-16 mb-3 rounded-2xl bg-red-500/20 text-red-500 flex items-center justify-center border border-red-500/30">
+                <i class="fa-solid fa-circle-xmark text-3xl"></i>
+            </div>
+            <h2 id="gameover-title" class="text-2xl font-black text-white mb-1">NO MORE MOVES!</h2>
+            <p id="gameover-message" class="text-xs text-slate-400 mb-6">No remaining blocks fit on the board.</p>
+
+            <div class="w-full bg-slate-900/80 rounded-2xl p-4 mb-6 border border-slate-800 flex justify-around items-center">
+                <div class="flex flex-col items-center">
+                    <span id="score-label" class="text-[10px] uppercase font-bold text-slate-500">Score</span>
+                    <span id="final-score" class="text-2xl font-black text-white">0</span>
+                </div>
+                <div class="h-8 w-[1px] bg-slate-800"></div>
+                <div class="flex flex-col items-center">
+                    <span id="final-best-label" class="text-[10px] uppercase font-bold text-slate-500">Best</span>
+                    <span id="final-high-score" class="text-2xl font-black text-amber-400">0</span>
+                </div>
+            </div>
+
+            <button id="btn-retry" class="glow-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-extrabold text-base tracking-wide shadow-lg flex items-center justify-center gap-2">
+                <i class="fa-solid fa-rotate-right"></i><span id="retry-label">RETRY</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- SOUND & GAME ENGINE SCRIPT -->
+    <script>
+        /**
+         * Web Audio API Synthesizer
+         */
+        class SoundFX {
+            constructor() {
+                this.ctx = null;
+                this.enabled = true;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            playPickup() {
+                if (!this.enabled || !this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(260, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(440, this.ctx.currentTime + 0.08);
+                gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.08);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.08);
+            }
+
+            playDrop() {
+                if (!this.enabled || !this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(200, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(100, this.ctx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.1);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.1);
+            }
+
+            playClear(combo = 1) {
+                if (!this.enabled || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                const baseFreq = 400 + (combo - 1) * 120;
+                [0, 4, 7, 12].forEach((semitone, i) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    const freq = baseFreq * Math.pow(2, semitone / 12);
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + i * 0.04);
+                    gain.gain.setValueAtTime(0.18, now + i * 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.04 + 0.28);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + i * 0.04);
+                    osc.stop(now + i * 0.04 + 0.28);
+                });
+            }
+
+            playGameOver() {
+                if (!this.enabled || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(220, now);
+                osc.frequency.linearRampToValueAtTime(90, now + 0.45);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.45);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.45);
+            }
+        }
+
+        const sfx = new SoundFX();
+
+        /**
+         * PALETTES & BLOCK SHAPES
+         */
+        const BLOCK_PALETTE = [
+            { color: '#3b82f6', shadow: '#1d4ed8' }, // Blue
+            { color: '#10b981', shadow: '#047857' }, // Emerald
+            { color: '#8b5cf6', shadow: '#6d28d9' }, // Purple
+            { color: '#f59e0b', shadow: '#b45309' }, // Amber
+            { color: '#ef4444', shadow: '#b91c1c' }, // Red
+            { color: '#ec4899', shadow: '#be185d' }, // Pink
+            { color: '#06b6d4', shadow: '#0e7490' }  // Cyan
+        ];
+
+        const SHAPES = [
+            { matrix: [[1]], colorIdx: 0 },
+            { matrix: [[1, 1]], colorIdx: 1 },
+            { matrix: [[1], [1]], colorIdx: 1 },
+            { matrix: [[1, 1], [1, 1]], colorIdx: 2 },
+            { matrix: [[1, 1, 1]], colorIdx: 3 },
+            { matrix: [[1], [1], [1]], colorIdx: 3 },
+            { matrix: [[1, 1, 1, 1]], colorIdx: 4 },
+            { matrix: [[1], [1], [1], [1]], colorIdx: 4 },
+            { matrix: [[1, 1], [1, 0]], colorIdx: 5 },
+            { matrix: [[1, 1], [0, 1]], colorIdx: 5 },
+            { matrix: [[1, 1, 1], [1, 0, 0]], colorIdx: 6 },
+            { matrix: [[1, 1, 1], [0, 0, 1]], colorIdx: 0 },
+            { matrix: [[1, 1, 1], [0, 1, 0]], colorIdx: 1 },
+            { matrix: [[0, 1, 0], [1, 1, 1]], colorIdx: 2 },
+            { matrix: [[1, 1, 1], [1, 1, 1], [1, 1, 1]], colorIdx: 3 }
+        ];
+
+        const I18N = {
+            en: { classic:'CLASSIC MODE', challenge:'CHALLENGE MODE', continue:'CONTINUE', footer:'Optimized for Mobile Touch & WebViews', best:'Best', paused:'GAME PAUSED', resume:'RESUME', restart:'RESTART', menu:'MAIN MENU', noMoves:'NO MORE MOVES!', noMovesMsg:'No remaining blocks fit on the board.', score:'Score', retry:'RETRY', classicMode:'Classic Mode', challengeMode:'Challenge Mode', goal:'Goal', moves:'Moves left', won:'CHALLENGE COMPLETE!', wonMsg:'Great work! You reached the target score.', lost:'CHALLENGE OVER', lostMsg:'You ran out of moves. Try again!', combo:'COMBO', multi:'MULTI CLEAR' },
+            ar: { classic:'الوضع الكلاسيكي', challenge:'وضع التحدي', continue:'متابعة اللعب', footer:'مهيأة للمس على الهواتف', best:'الأفضل', paused:'اللعبة متوقفة', resume:'متابعة', restart:'إعادة اللعب', menu:'القائمة الرئيسية', noMoves:'انتهت الحركات!', noMovesMsg:'لا توجد قطع أخرى يمكن وضعها.', score:'النقاط', retry:'حاول مجدداً', classicMode:'الوضع الكلاسيكي', challengeMode:'وضع التحدي', goal:'الهدف', moves:'الحركات المتبقية', won:'أكملت التحدي!', wonMsg:'عمل رائع! وصلت إلى النتيجة المطلوبة.', lost:'انتهى التحدي', lostMsg:'انتهت حركاتك. حاول مرة أخرى!', combo:'سلسلة', multi:'مسح متعدد' }
+        };
+
+        let currentLanguage = localStorage.getItem('yasser_block_language') || 'en';
+        function tr(key) { return (I18N[currentLanguage] || I18N.en)[key] || key; }
+        function applyLanguage() {
+            const ar = currentLanguage === 'ar';
+            document.documentElement.lang = currentLanguage;
+            document.documentElement.dir = ar ? 'rtl' : 'ltr';
+            document.getElementById('btn-language').textContent = ar ? 'English' : 'العربية';
+            const map = { 'classic-label':'classic', 'challenge-label':'challenge', 'continue-label':'continue', 'footer-label':'footer', 'best-label':'best', 'paused-title':'paused', 'resume-label':'resume', 'restart-label':'restart', 'menu-label':'menu', 'gameover-title':'noMoves', 'gameover-message':'noMovesMsg', 'score-label':'score', 'final-best-label':'best', 'retry-label':'retry' };
+            Object.entries(map).forEach(([id,key]) => { const el=document.getElementById(id); if(el) el.textContent=tr(key); });
+            document.getElementById('app-container').style.direction = ar ? 'rtl' : 'ltr';
+            document.getElementById('main-menu').style.direction = ar ? 'rtl' : 'ltr';
+            if (window.gameInstance) window.gameInstance.updateModeLabel();
+            if (window.gameInstance) window.gameInstance.updateChallengeStatus();
+        }
+
+        /**
+         * GAME ENGINE & MANAGER
+         */
+        class BlockPuzzleGame {
+            constructor() {
+                this.gridSize = 10;
+                this.grid = Array(this.gridSize).fill(null).map(() => Array(this.gridSize).fill(null));
+
+                this.score = 0;
+                this.highScore = parseInt(localStorage.getItem('block_puzzle_yasser_high') || '0', 10);
+                this.comboStreak = 0;
+                this.challengeTarget = 1200;
+                this.challengeMoves = 35;
+                this.challengeWon = false;
+                this.isGameActive = false;
+
+                // Canvas References
+                this.gameCanvas = document.getElementById('game-canvas');
+                this.ctx = this.gameCanvas.getContext('2d');
+                
+                this.spawnerCanvas = document.getElementById('spawner-canvas');
+                this.spawnerCtx = this.spawnerCanvas.getContext('2d');
+
+                this.spawnSlots = [null, null, null];
+
+                // Dragging Logic
+                this.draggedSlotIndex = -1;
+                this.dragPos = { x: 0, y: 0 };
+                this.isValidDrop = false;
+                this.hoverCell = { r: -1, c: -1 };
+
+                this.particles = [];
+                this.isPaused = false;
+
+                this.initUI();
+                this.refreshContinueButton();
+                this.resizeCanvases();
+                window.addEventListener('resize', () => this.resizeCanvases());
+
+                this.bindInputEvents();
+
+                requestAnimationFrame((t) => this.loop(t));
+            }
+
+            initUI() {
+                document.getElementById('high-score-text').innerText = this.highScore;
+
+                document.getElementById('btn-sound').addEventListener('click', () => {
+                    sfx.enabled = !sfx.enabled;
+                    const icon = document.getElementById('sound-icon');
+                    icon.className = sfx.enabled ? 'fa-solid fa-volume-high text-base' : 'fa-solid fa-volume-xmark text-base text-red-400';
+                });
+
+                document.getElementById('btn-pause').addEventListener('click', () => {
+                    this.isPaused = true;
+                    document.getElementById('pause-modal').classList.remove('hidden');
+                });
+
+                document.getElementById('btn-resume').addEventListener('click', () => {
+                    this.isPaused = false;
+                    document.getElementById('pause-modal').classList.add('hidden');
+                });
+
+                document.getElementById('btn-restart-pause').addEventListener('click', () => {
+                    document.getElementById('pause-modal').classList.add('hidden');
+                    this.isPaused = false;
+                    this.startNewGame(this.currentMode || 'Classic');
+                });
+
+                document.getElementById('btn-menu-pause').addEventListener('click', () => {
+                    document.getElementById('pause-modal').classList.add('hidden');
+                    this.isPaused = false;
+                    document.getElementById('main-menu').classList.remove('hidden');
+                });
+
+                document.getElementById('btn-start-classic').addEventListener('click', () => {
+                    sfx.init();
+                    this.startNewGame('Classic');
+                    document.getElementById('main-menu').classList.add('hidden');
+                });
+
+                document.getElementById('btn-start-challenge').addEventListener('click', () => {
+                    sfx.init();
+                    this.startNewGame('Challenge');
+                    document.getElementById('main-menu').classList.add('hidden');
+                });
+
+                document.getElementById('btn-retry').addEventListener('click', () => {
+                    document.getElementById('game-over-modal').classList.add('hidden');
+                    this.startNewGame(this.currentMode || 'Classic');
+                });
+
+                document.getElementById('btn-language').addEventListener('click', () => {
+                    currentLanguage = currentLanguage === 'en' ? 'ar' : 'en';
+                    localStorage.setItem('yasser_block_language', currentLanguage);
+                    applyLanguage();
+                });
+                document.getElementById('btn-continue').addEventListener('click', () => {
+                    if (this.loadGame()) document.getElementById('main-menu').classList.add('hidden');
+                });
+            }
+
+            startNewGame(mode = 'Classic') {
+                this.currentMode = mode;
+                this.isGameActive = true;
+                this.challengeMoves = 35;
+                this.challengeWon = false;
+                this.grid = Array(this.gridSize).fill(null).map(() => Array(this.gridSize).fill(null));
+                this.score = 0;
+                this.comboStreak = 0;
+                this.particles = [];
+                document.getElementById('game-over-modal').classList.add('hidden');
+                document.getElementById('pause-modal').classList.add('hidden');
+                this.updateScore(0);
+                this.updateModeLabel();
+                this.updateChallengeStatus();
+                this.spawnNewSet();
+                this.saveGame();
+            }
+
+            updateModeLabel() {
+                const el = document.getElementById('game-mode-label');
+                if (el) el.textContent = this.currentMode === 'Challenge' ? tr('challengeMode') : tr('classicMode');
+            }
+
+            updateChallengeStatus() {
+                const el = document.getElementById('challenge-status');
+                if (!el) return;
+                if (this.currentMode === 'Challenge' && this.isGameActive) {
+                    el.classList.remove('hidden');
+                    el.textContent = `${tr('goal')}: ${this.challengeTarget}  •  ${tr('moves')}: ${this.challengeMoves}`;
+                } else el.classList.add('hidden');
+            }
+
+            saveGame() {
+                if (!this.isGameActive || !this.currentMode) return;
+                const data = { mode:this.currentMode, score:this.score, grid:this.grid, spawnSlots:this.spawnSlots, challengeMoves:this.challengeMoves, challengeWon:this.challengeWon };
+                try { localStorage.setItem('yasser_block_active_game', JSON.stringify(data)); this.refreshContinueButton(); } catch(e) { console.warn('Could not save game', e); }
+            }
+
+            loadGame() {
+                try {
+                    const raw = localStorage.getItem('yasser_block_active_game');
+                    if (!raw) return false;
+                    const data = JSON.parse(raw);
+                    if (!data || !Array.isArray(data.grid) || !Array.isArray(data.spawnSlots)) return false;
+                    this.currentMode = data.mode === 'Challenge' ? 'Challenge' : 'Classic';
+                    this.score = Number(data.score) || 0;
+                    this.grid = data.grid;
+                    this.spawnSlots = data.spawnSlots;
+                    this.challengeMoves = Number(data.challengeMoves) || 0;
+                    this.challengeWon = !!data.challengeWon;
+                    this.isGameActive = true;
+                    this.isPaused = false;
+                    this.particles = [];
+                    this.updateScore(0);
+                    this.updateModeLabel();
+                    this.updateChallengeStatus();
+                    this.refreshContinueButton();
+                    return true;
+                } catch(e) { return false; }
+            }
+
+            refreshContinueButton() {
+                const btn = document.getElementById('btn-continue');
+                if (btn) btn.classList.toggle('hidden', !localStorage.getItem('yasser_block_active_game'));
+            }
+
+            finishGame(won = false) {
+                this.isGameActive = false;
+                localStorage.removeItem('yasser_block_active_game');
+                this.refreshContinueButton();
+                const title = document.getElementById('gameover-title');
+                const message = document.getElementById('gameover-message');
+                if (won) {
+                    title.textContent = tr('won');
+                    message.textContent = tr('wonMsg');
+                } else if (this.currentMode === 'Challenge') {
+                    title.textContent = tr('lost');
+                    message.textContent = tr('lostMsg');
+                } else {
+                    title.textContent = tr('noMoves');
+                    message.textContent = tr('noMovesMsg');
+                }
+                document.getElementById('final-score').innerText = this.score;
+                document.getElementById('final-high-score').innerText = this.highScore;
+                document.getElementById('game-over-modal').classList.remove('hidden');
+            }
+
+            updateScore(amount) {
+                this.score += amount;
+                document.getElementById('score-text').innerText = this.score;
+
+                if (this.score > this.highScore) {
+                    this.highScore = this.score;
+                    document.getElementById('high-score-text').innerText = this.highScore;
+                    localStorage.setItem('block_puzzle_yasser_high', this.highScore.toString());
+                }
+            }
+
+            resizeCanvases() {
+                const rect = this.gameCanvas.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                
+                this.gameCanvas.width = rect.width * dpr;
+                this.gameCanvas.height = rect.height * dpr;
+                this.cellSize = this.gameCanvas.width / this.gridSize;
+
+                const sRect = this.spawnerCanvas.getBoundingClientRect();
+                this.spawnerCanvas.width = sRect.width * dpr;
+                this.spawnerCanvas.height = sRect.height * dpr;
+            }
+
+            spawnNewSet() {
+                for (let i = 0; i < 3; i++) {
+                    const randomShape = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+                    this.spawnSlots[i] = {
+                        shape: randomShape.matrix,
+                        palette: BLOCK_PALETTE[randomShape.colorIdx]
+                    };
+                }
+                this.checkGameOverCondition();
+                this.updateChallengeStatus();
+                this.saveGame();
+            }
+
+            /**
+             * POINTER DRAG CONTROLS & COORDINATE TRANSLATION
+             */
+            bindInputEvents() {
+                const spawner = this.spawnerCanvas;
+
+                const onPointerDown = (e) => {
+                    if (this.isPaused) return;
+                    sfx.init();
+                    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+                    const rect = spawner.getBoundingClientRect();
+                    if (clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom) {
+                        const slotWidth = rect.width / 3;
+                        const relX = clientX - rect.left;
+                        const slotIdx = Math.floor(relX / slotWidth);
+
+                        if (this.spawnSlots[slotIdx]) {
+                            this.draggedSlotIndex = slotIdx;
+                            sfx.playPickup();
+
+                            const isTouch = !!e.touches;
+                            const fingerOffsetY = isTouch ? 60 : 0;
+                            this.dragPos = { x: clientX, y: clientY - fingerOffsetY };
+                        }
+                    }
+                };
+
+                const onPointerMove = (e) => {
+                    if (this.draggedSlotIndex === -1 || this.isPaused) return;
+                    if (e.cancelable) e.preventDefault();
+                    
+                    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+                    const isTouch = !!e.touches;
+                    const fingerOffsetY = isTouch ? 60 : 0;
+                    this.dragPos = { x: clientX, y: clientY - fingerOffsetY };
+
+                    const boardRect = this.gameCanvas.getBoundingClientRect();
+                    const slotData = this.spawnSlots[this.draggedSlotIndex];
+                    if (!slotData) return;
+
+                    const shape = slotData.shape;
+                    const scale = this.cellSize / (window.devicePixelRatio || 1);
+                    const pieceWidth = shape[0].length * scale;
+                    const pieceHeight = shape.length * scale;
+
+                    const relGridX = this.dragPos.x - boardRect.left - (pieceWidth / 2);
+                    const relGridY = this.dragPos.y - boardRect.top - (pieceHeight / 2);
+
+                    const col = Math.round(relGridX / scale);
+                    const row = Math.round(relGridY / scale);
+
+                    if (this.canPlaceShape(shape, row, col)) {
+                        this.isValidDrop = true;
+                        this.hoverCell = { r: row, c: col };
+                    } else {
+                        this.isValidDrop = false;
+                        this.hoverCell = { r: row, c: col };
+                    }
+                };
+
+                const onPointerUp = () => {
+                    if (this.draggedSlotIndex === -1) return;
+
+                    if (this.isValidDrop && this.hoverCell.r !== -1) {
+                        this.placeShape(this.draggedSlotIndex, this.hoverCell.r, this.hoverCell.c);
+                        sfx.playDrop();
+                    }
+
+                    this.draggedSlotIndex = -1;
+                    this.isValidDrop = false;
+                    this.hoverCell = { r: -1, c: -1 };
+                };
+
+                window.addEventListener('mousedown', onPointerDown);
+                window.addEventListener('mousemove', onPointerMove);
+                window.addEventListener('mouseup', onPointerUp);
+
+                window.addEventListener('touchstart', onPointerDown, { passive: false });
+                window.addEventListener('touchmove', onPointerMove, { passive: false });
+                window.addEventListener('touchend', onPointerUp);
+            }
+
+            canPlaceShape(shape, startRow, startCol) {
+                const rows = shape.length;
+                const cols = shape[0].length;
+
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        if (shape[r][c] === 1) {
+                            const gridR = startRow + r;
+                            const gridC = startCol + c;
+
+                            if (gridR < 0 || gridR >= this.gridSize || gridC < 0 || gridC >= this.gridSize) {
+                                return false;
+                            }
+                            if (this.grid[gridR][gridC] !== null) {
+                                return false;
+                            }
+                        }
+                    }
+                }
+                return true;
+            }
+
+            placeShape(slotIdx, startRow, startCol) {
+                const slotData = this.spawnSlots[slotIdx];
+                const shape = slotData.shape;
+                let tileCount = 0;
+
+                for (let r = 0; r < shape.length; r++) {
+                    for (let c = 0; c < shape[0].length; c++) {
+                        if (shape[r][c] === 1) {
+                            this.grid[startRow + r][startCol + c] = slotData.palette;
+                            tileCount++;
+                        }
+                    }
+                }
+
+                this.updateScore(tileCount * 10);
+                this.spawnSlots[slotIdx] = null;
+                if (this.currentMode === 'Challenge') this.challengeMoves = Math.max(0, this.challengeMoves - 1);
+                this.checkLineClears();
+
+                if (this.currentMode === 'Challenge' && this.score >= this.challengeTarget) {
+                    this.challengeWon = true;
+                    this.finishGame(true);
+                    return;
+                }
+                if (this.currentMode === 'Challenge' && this.challengeMoves <= 0) {
+                    this.finishGame(false);
+                    return;
+                }
+                if (this.spawnSlots.every(slot => slot === null)) this.spawnNewSet();
+                else this.checkGameOverCondition();
+                this.updateChallengeStatus();
+                this.saveGame();
+            }
+
+            checkLineClears() {
+                const fullRows = [];
+                const fullCols = [];
+
+                for (let r = 0; r < this.gridSize; r++) {
+                    if (this.grid[r].every(cell => cell !== null)) {
+                        fullRows.push(r);
+                    }
+                }
+
+                for (let c = 0; c < this.gridSize; c++) {
+                    let full = true;
+                    for (let r = 0; r < this.gridSize; r++) {
+                        if (this.grid[r][c] === null) {
+                            full = false;
+                            break;
+                        }
+                    }
+                    if (full) fullCols.push(c);
+                }
+
+                const totalLines = fullRows.length + fullCols.length;
+
+                if (totalLines > 0) {
+                    this.comboStreak++;
+                    sfx.playClear(this.comboStreak);
+
+                    const clearedCells = new Set();
+                    fullRows.forEach(r => {
+                        for (let c = 0; c < this.gridSize; c++) clearedCells.add(`${r},${c}`);
+                    });
+                    fullCols.forEach(c => {
+                        for (let r = 0; r < this.gridSize; r++) clearedCells.add(`${r},${c}`);
+                    });
+
+                    clearedCells.forEach(coord => {
+                        const [r, c] = coord.split(',').map(Number);
+                        if (this.grid[r][c]) {
+                            this.spawnParticles(r, c, this.grid[r][c].color);
+                        }
+                        this.grid[r][c] = null;
+                    });
+
+                    const comboMultiplier = Math.pow(2, totalLines - 1);
+                    const lineScore = totalLines * 100 * comboMultiplier * this.comboStreak;
+                    this.updateScore(lineScore);
+
+                    let label = `+${lineScore}`;
+                    if (totalLines > 1) label = `${tr('multi')}! +${lineScore}`;
+                    if (this.comboStreak > 1) label = `${tr('combo')} x${this.comboStreak}! +${lineScore}`;
+
+                    this.showFloatingText(label);
+                } else {
+                    this.comboStreak = 0;
+                }
+            }
+
+            checkGameOverCondition() {
+                let canFitAny = false;
+
+                for (let i = 0; i < this.spawnSlots.length; i++) {
+                    const slot = this.spawnSlots[i];
+                    if (!slot) continue;
+
+                    const shape = slot.shape;
+                    for (let r = 0; r < this.gridSize; r++) {
+                        for (let c = 0; c < this.gridSize; c++) {
+                            if (this.canPlaceShape(shape, r, c)) {
+                                canFitAny = true;
+                                break;
+                            }
+                        }
+                        if (canFitAny) break;
+                    }
+                    if (canFitAny) break;
+                }
+
+                if (!canFitAny && this.spawnSlots.some(s => s !== null)) {
+                    sfx.playGameOver();
+                    this.finishGame(false);
+                }
+            }
+
+            spawnParticles(row, col, color) {
+                const scale = this.cellSize;
+                const centerX = (col + 0.5) * scale;
+                const centerY = (row + 0.5) * scale;
+                const dpr = window.devicePixelRatio || 1;
+
+                for (let i = 0; i < 12; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = 2 + Math.random() * 5;
+                    this.particles.push({
+                        x: centerX,
+                        y: centerY,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        size: (3 + Math.random() * 4) * dpr,
+                        color: color,
+                        alpha: 1,
+                        decay: 0.02 + Math.random() * 0.03
+                    });
+                }
+            }
+
+            showFloatingText(text) {
+                const container = document.getElementById('floating-text-container');
+                const el = document.createElement('div');
+                el.className = 'absolute font-black text-xl bg-gradient-to-r from-amber-300 via-orange-400 to-yellow-200 bg-clip-text text-transparent drop-shadow-[0_4px_8px_rgba(0,0,0,0.8)] transition-all duration-700 transform -translate-x-1/2 -translate-y-1/2 scale-125';
+                el.style.left = '50%';
+                el.style.top = '40%';
+                el.innerText = text;
+
+                container.appendChild(el);
+
+                setTimeout(() => {
+                    el.style.top = '30%';
+                    el.style.opacity = '0';
+                    el.style.transform = 'translate(-50%, -50%) scale(1)';
+                }, 50);
+
+                setTimeout(() => {
+                    if (el.parentNode) el.parentNode.removeChild(el);
+                }, 750);
+            }
+
+            loop(timestamp) {
+                this.renderGrid();
+                this.renderSpawner();
+                this.updateParticles();
+                requestAnimationFrame((t) => this.loop(t));
+            }
+
+            renderGrid() {
+                const ctx = this.ctx;
+                const w = this.gameCanvas.width;
+                const h = this.gameCanvas.height;
+                const dpr = window.devicePixelRatio || 1;
+                const cs = this.cellSize;
+
+                ctx.clearRect(0, 0, w, h);
+
+                // Grid Slots
+                for (let r = 0; r < this.gridSize; r++) {
+                    for (let c = 0; c < this.gridSize; c++) {
+                        const x = c * cs;
+                        const y = r * cs;
+                        const padding = 2 * dpr;
+                        const cornerRadius = 6 * dpr;
+
+                        ctx.fillStyle = 'rgba(26, 35, 50, 0.5)';
+                        this.drawRoundedRect(ctx, x + padding, y + padding, cs - padding * 2, cs - padding * 2, cornerRadius);
+                        ctx.fill();
+
+                        ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+                        ctx.lineWidth = 1 * dpr;
+                        ctx.stroke();
+
+                        const palette = this.grid[r][c];
+                        if (palette) {
+                            this.drawBlockTile(ctx, x, y, cs, palette, padding, cornerRadius);
+                        }
+                    }
+                }
+
+                // Live Flash Glow Highlight
+                if (this.draggedSlotIndex !== -1) {
+                    const slotData = this.spawnSlots[this.draggedSlotIndex];
+                    if (slotData) {
+                        const shape = slotData.shape;
+                        const valid = this.isValidDrop;
+
+                        if (this.hoverCell.r !== -1 && this.hoverCell.c !== -1) {
+                            const pulse = (Math.sin(performance.now() * 0.008) + 1) * 0.15 + 0.35;
+
+                            for (let r = 0; r < shape.length; r++) {
+                                for (let c = 0; c < shape[0].length; c++) {
+                                    if (shape[r][c] === 1) {
+                                        const gr = this.hoverCell.r + r;
+                                        const gc = this.hoverCell.c + c;
+                                        if (gr >= 0 && gr < this.gridSize && gc >= 0 && gc < this.gridSize) {
+                                            const x = gc * cs;
+                                            const y = gr * cs;
+                                            const padding = 2 * dpr;
+                                            const cornerRadius = 6 * dpr;
+
+                                            ctx.save();
+                                            if (valid) {
+                                                ctx.fillStyle = `rgba(59, 130, 246, ${pulse})`;
+                                                this.drawRoundedRect(ctx, x + padding, y + padding, cs - padding * 2, cs - padding * 2, cornerRadius);
+                                                ctx.fill();
+
+                                                ctx.strokeStyle = `rgba(147, 197, 253, ${pulse + 0.3})`;
+                                                ctx.shadowColor = '#60a5fa';
+                                                ctx.shadowBlur = 10 * dpr;
+                                                ctx.lineWidth = 2 * dpr;
+                                                ctx.stroke();
+                                            } else {
+                                                ctx.fillStyle = 'rgba(239, 68, 68, 0.3)';
+                                                this.drawRoundedRect(ctx, x + padding, y + padding, cs - padding * 2, cs - padding * 2, cornerRadius);
+                                                ctx.fill();
+
+                                                ctx.strokeStyle = '#ef4444';
+                                                ctx.lineWidth = 1.5 * dpr;
+                                                ctx.stroke();
+                                            }
+                                            ctx.restore();
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Render Particles
+                this.particles.forEach(p => {
+                    ctx.save();
+                    ctx.globalAlpha = p.alpha;
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                });
+            }
+
+            drawBlockTile(ctx, x, y, size, palette, padding, radius) {
+                const dpr = window.devicePixelRatio || 1;
+                const innerX = x + padding;
+                const innerY = y + padding;
+                const innerSize = size - padding * 2;
+
+                const grad = ctx.createLinearGradient(innerX, innerY, innerX, innerY + innerSize);
+                grad.addColorStop(0, palette.color);
+                grad.addColorStop(1, palette.shadow);
+
+                ctx.fillStyle = grad;
+                this.drawRoundedRect(ctx, innerX, innerY, innerSize, innerSize, radius);
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+                this.drawRoundedRect(ctx, innerX + 2 * dpr, innerY + 2 * dpr, innerSize - 4 * dpr, innerSize * 0.25, radius / 2);
+                ctx.fill();
+            }
+
+            renderSpawner() {
+                const ctx = this.spawnerCtx;
+                const w = this.spawnerCanvas.width;
+                const h = this.spawnerCanvas.height;
+                const dpr = window.devicePixelRatio || 1;
+
+                ctx.clearRect(0, 0, w, h);
+                const slotWidth = w / 3;
+
+                for (let i = 0; i < 3; i++) {
+                    const slot = this.spawnSlots[i];
+                    if (!slot || i === this.draggedSlotIndex) continue;
+
+                    const shape = slot.shape;
+                    const rows = shape.length;
+                    const cols = shape[0].length;
+
+                    const miniCellSize = 11 * dpr;
+                    const pieceW = cols * miniCellSize;
+                    const pieceH = rows * miniCellSize;
+
+                    const centerX = i * slotWidth + (slotWidth / 2);
+                    const centerY = h / 2;
+
+                    const startX = centerX - pieceW / 2;
+                    const startY = centerY - pieceH / 2;
+
+                    for (let r = 0; r < rows; r++) {
+                        for (let c = 0; c < cols; c++) {
+                            if (shape[r][c] === 1) {
+                                const bx = startX + c * miniCellSize;
+                                const by = startY + r * miniCellSize;
+                                this.drawBlockTile(ctx, bx, by, miniCellSize, slot.palette, 1 * dpr, 3 * dpr);
+                            }
+                        }
+                    }
+                }
+
+                // Render Dragged Block on Main Canvas overlay
+                if (this.draggedSlotIndex !== -1) {
+                    const slot = this.spawnSlots[this.draggedSlotIndex];
+                    if (slot) {
+                        const shape = slot.shape;
+                        const boardRect = this.gameCanvas.getBoundingClientRect();
+                        const cs = this.cellSize;
+
+                        const rows = shape.length;
+                        const cols = shape[0].length;
+                        const pieceW = cols * cs;
+                        const pieceH = rows * cs;
+
+                        const canvasX = (this.dragPos.x - boardRect.left) * dpr - (pieceW / 2);
+                        const canvasY = (this.dragPos.y - boardRect.top) * dpr - (pieceH / 2);
+
+                        for (let r = 0; r < rows; r++) {
+                            for (let c = 0; c < cols; c++) {
+                                if (shape[r][c] === 1) {
+                                    const bx = canvasX + c * cs;
+                                    const by = canvasY + r * cs;
+                                    this.drawBlockTile(this.ctx, bx, by, cs, slot.palette, 2 * dpr, 6 * dpr);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            updateParticles() {
+                for (let i = this.particles.length - 1; i >= 0; i--) {
+                    const p = this.particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.alpha -= p.decay;
+                    if (p.alpha <= 0) {
+                        this.particles.splice(i, 1);
+                    }
+                }
+            }
+
+            drawRoundedRect(ctx, x, y, width, height, radius) {
+                ctx.beginPath();
+                ctx.moveTo(x + radius, y);
+                ctx.lineTo(x + width - radius, y);
+                ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+                ctx.lineTo(x + width, y + height - radius);
+                ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+                ctx.lineTo(x + radius, y + height);
+                ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+                ctx.lineTo(x, y + radius);
+                ctx.quadraticCurveTo(x, y, x + radius, y);
+                ctx.closePath();
+            }
+        }
+
+        window.addEventListener('load', () => {
+            window.gameInstance = new BlockPuzzleGame();
+            applyLanguage();
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden && window.gameInstance) window.gameInstance.saveGame();
+            });
+            window.addEventListener('beforeunload', () => {
+                if (window.gameInstance) window.gameInstance.saveGame();
+            });
+        });
+    </script>
+</body>
+</html>
